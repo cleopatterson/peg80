@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peg 80 — Admin</title>
+<style>
+:root { --walnut: #6b4226; --cream: #fdfaf2; --gold: #c4a574; --green: #5a7f3f; }
+* { box-sizing: border-box; }
+body { font-family: -apple-system, sans-serif; background: #f7f2e6; margin: 0; padding: 20px; color: #2a1a0f; }
+.wrap { max-width: 900px; margin: 0 auto; }
+header { background: var(--walnut); color: var(--cream); padding: 16px 22px; border-radius: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+header h1 { margin: 0; font-size: 20px; }
+.stats { display: flex; gap: 10px; }
+.stat { background: rgba(255,255,255,0.15); padding: 4px 10px; border-radius: 6px; font-size: 13px; }
+.actions a { color: var(--cream); text-decoration: none; padding: 6px 10px; border: 1px solid var(--gold); border-radius: 6px; font-size: 12px; margin-left: 6px; }
+.actions a:hover { background: rgba(255,255,255,0.1); }
+.submission { background: white; border: 1px solid var(--gold); border-radius: 10px; padding: 18px 22px; margin-bottom: 14px; }
+.submission header { background: none; color: var(--walnut); padding: 0 0 10px; border-bottom: 1px solid #eee; margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.submission .who { font-size: 18px; font-weight: 700; }
+.submission .group { background: var(--gold); color: var(--walnut); padding: 2px 8px; border-radius: 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+.submission .when { color: #888; font-size: 12px; margin-left: auto; }
+.q { margin: 14px 0; padding: 10px 0; border-top: 1px dashed #f0e6d0; }
+.q .prompt { font-weight: 600; color: var(--walnut); font-size: 14px; margin-bottom: 6px; }
+.q .answer { white-space: pre-wrap; line-height: 1.55; font-size: 15px; }
+.files { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #f0e6d0; }
+.files h4 { margin: 0 0 8px; font-size: 13px; color: var(--walnut); }
+.files .file { display: inline-block; margin: 4px 6px 4px 0; padding: 6px 10px; background: #fdfaf2; border: 1px solid var(--gold); border-radius: 6px; font-size: 12px; color: var(--walnut); text-decoration: none; }
+.files audio { display: block; margin-top: 6px; max-width: 100%; }
+.files .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-top: 8px; }
+.files .photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; cursor: zoom-in; }
+.empty { background: white; border-radius: 10px; padding: 40px; text-align: center; color: #888; }
+.filter { margin: 10px 0 20px; }
+.filter button { background: white; border: 1px solid var(--gold); color: var(--walnut); padding: 6px 12px; border-radius: 4px; margin-right: 6px; cursor: pointer; font-size: 13px; }
+.filter button.active { background: var(--walnut); color: var(--cream); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>📋 Peg 80 contributions</h1>
+    <div class="stats" id="stats"></div>
+    <div class="actions">
+      <a href="#" id="export-json">Export JSON</a>
+    </div>
+  </header>
+
+  <div class="filter" id="filter"></div>
+  <div id="list"></div>
+</div>
+
+<script>
+const KEY = new URLSearchParams(window.location.search).get("key");
+let allSubmissions = [];
+let currentFilter = "all";
+
+async function load() {
+  const res = await fetch(`/admin/api/submissions?key=${encodeURIComponent(KEY)}`);
+  const data = await res.json();
+  // New shape: each submission already has `answers` and `files` populated.
+  allSubmissions = data.submissions || [];
+  render();
+}
+
+function render() {
+  const groups = {};
+  allSubmissions.forEach(s => { groups[s.group_slug] = (groups[s.group_slug] || 0) + 1; });
+  document.getElementById("stats").innerHTML =
+    `<span class="stat">${allSubmissions.length} total</span>` +
+    Object.entries(groups).map(([g,n]) => `<span class="stat">${g}: ${n}</span>`).join("");
+
+  const filterEl = document.getElementById("filter");
+  const cats = ["all", ...Object.keys(groups)];
+  filterEl.innerHTML = cats.map(c => `<button class="${c===currentFilter?'active':''}" data-f="${c}">${c}</button>`).join("");
+  filterEl.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { currentFilter = b.dataset.f; render(); }));
+
+  const list = document.getElementById("list");
+  let filtered = allSubmissions;
+  if (currentFilter !== "all") filtered = allSubmissions.filter(s => s.group_slug === currentFilter);
+
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty">No submissions yet.</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(s => {
+    const dt = new Date(s.submitted_at);
+    const voices = s.files.filter(f => f.kind === "voice");
+    const photos = s.files.filter(f => f.kind === "photo");
+    return `
+      <div class="submission">
+        <header>
+          <span class="who">${escapeHtml(s.name)}</span>
+          <span class="group">${s.group_slug}</span>
+          <span class="when">${dt.toLocaleString()}</span>
+        </header>
+        ${Object.entries(s.answers).map(([qid, ans]) => `
+          <div class="q">
+            <div class="prompt">${qid}</div>
+            <div class="answer">${escapeHtml(ans || "")}</div>
+            ${voices.filter(v => v.question_id === qid).map(v => `
+              <audio controls src="/admin/uploads/${encodeURIComponent(v.filename)}?key=${encodeURIComponent(KEY)}"></audio>
+            `).join("")}
+          </div>
+        `).join("")}
+        ${voices.length || photos.length ? `
+          <div class="files">
+            ${photos.length ? `<h4>Photos (${photos.length})</h4><div class="photos">${photos.map(p => `
+              <a href="/admin/uploads/${encodeURIComponent(p.filename)}?key=${encodeURIComponent(KEY)}" target="_blank">
+                <img src="/admin/uploads/${encodeURIComponent(p.filename)}?key=${encodeURIComponent(KEY)}" alt="${escapeHtml(p.original_name)}">
+              </a>`).join("")}</div>` : ""}
+          </div>` : ""}
+      </div>`;
+  }).join("");
+}
+
+function escapeHtml(s) {
+  if (s == null) return "";
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
+document.getElementById("export-json").addEventListener("click", (e) => {
+  e.preventDefault();
+  const blob = new Blob([JSON.stringify(allSubmissions, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `peg80-submissions-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+});
+
+load();
+</script>
+</body>
+</html>
