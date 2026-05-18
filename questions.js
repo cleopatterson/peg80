@@ -17,23 +17,13 @@ module.exports = {
       },
       {
         id: "q2",
-        prompt: "What is Peggie like in the moments only you get to see?",
-        maxWords: 200,
+        prompt: "What is it about Peggie that you love — and what has she done for you across these 53 years of marriage?",
+        maxWords: 300,
       },
       {
         id: "q3",
-        prompt: "What is something Peggie has taught you over your 53 years together?",
-        maxWords: 200,
-      },
-      {
-        id: "q4",
-        prompt: "Is there a moment with Peggie you can still picture clearly? Describe it for us, like a photograph.",
-        maxWords: 200,
-      },
-      {
-        id: "q5",
-        prompt: "If you had to sum Peggie up in three words, what would they be?",
-        maxWords: 20,
+        prompt: "Finish this sentence: “Peggie is the kind of wife who…”",
+        maxWords: 60,
       },
     ],
   },
@@ -45,28 +35,18 @@ module.exports = {
     questions: [
       {
         id: "q1",
-        prompt: "What is one memory from the Toronto house, from before everything else? A specific moment you still remember.",
+        prompt: "What is one memory of Peggie growing up — a specific moment from the Toronto house you still picture clearly?",
         maxWords: 250,
       },
       {
         id: "q2",
-        prompt: "What was Peggie like growing up, as the middle one of the three of you?",
-        maxWords: 200,
-      },
-      {
-        id: "q3",
-        prompt: "Could you tell us about your Mum and Dad, Alicia and Russell? What were they like? Any stories or memories — we'd love to weave your words about them into the book.",
+        prompt: "Could you tell us about your Mum and Dad, Alicia and Russell? What were they like? Any stories, phrases or memories — we'd love to weave your words about them into the book.",
         maxWords: 350,
       },
       {
-        id: "q4",
-        prompt: "What about Peggie's life now do you think would surprise the 18-year-old version of her?",
-        maxWords: 200,
-      },
-      {
-        id: "q5",
-        prompt: "If you had to sum Peggie up in three words, what would they be?",
-        maxWords: 20,
+        id: "q3",
+        prompt: "Finish this sentence: “Peggie is the kind of sister who…”",
+        maxWords: 60,
       },
     ],
   },
@@ -78,28 +58,18 @@ module.exports = {
     questions: [
       {
         id: "q1",
-        prompt: "What kind of Mum was she when you were five? When you were fifteen? When you were twenty-five?",
-        maxWords: 250,
-      },
-      {
-        id: "q2",
-        prompt: "What is a piece of Mum's advice you've carried into your own life?",
-        maxWords: 200,
-      },
-      {
-        id: "q3",
-        prompt: "Is there a phrase or saying of Mum's that has stuck in your head? What is it?",
-        maxWords: 100,
-      },
-      {
-        id: "q4",
         prompt: "Is there a moment with Mum you can still picture clearly? Describe it for us, like a photograph.",
         maxWords: 250,
       },
       {
-        id: "q5",
-        prompt: "If you had to sum Mum up in three words, what would they be?",
-        maxWords: 20,
+        id: "q2",
+        prompt: "What is something Mum did for you — a moment, a gesture, an act of love — that you carry with you?",
+        maxWords: 200,
+      },
+      {
+        id: "q3",
+        prompt: "Finish this sentence: “Mum is the kind of mum who…”",
+        maxWords: 60,
       },
     ],
   },
@@ -116,12 +86,12 @@ module.exports = {
       },
       {
         id: "q2",
-        prompt: "What is something Grandma has said to you that you will always remember?",
+        prompt: "What is something Grandma has done for you that you'll always remember?",
         maxWords: 100,
       },
       {
         id: "q3",
-        prompt: "Finish this sentence: “Grandma is the kind of person who…”",
+        prompt: "Finish this sentence: “Grandma is the kind of grandma who…”",
         maxWords: 60,
       },
     ],
